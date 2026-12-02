@@ -51,7 +51,7 @@
         <div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="game-search" type="search" placeholder="Search games..." aria-label="Search games"><kbd>/</kbd></div>
       </div>
       <div class="filter-row" role="group" aria-label="Filter games by category">
-        <button class="filter-chip selected" data-filter="all" type="button">All games <span>04</span></button>
+        <button class="filter-chip selected" data-filter="all" type="button">All games <span>20</span></button>
         <button class="filter-chip" data-filter="quick" type="button">⚡ Quick play</button>
         <button class="filter-chip" data-filter="puzzles" type="button">◈ Puzzles</button>
         <button class="filter-chip" data-filter="practice" type="button">✳ Practice</button>
@@ -77,7 +77,7 @@
       <div class="game-play" id="game-play" hidden>
         <div class="play-stats"><span>ROUND <b id="question-count">1</b></span><span>TIME <b id="timer">30</b></span><span>SCORE <b id="score">0</b></span></div>
         <div class="question" id="question">8 + 4 = ?</div>
-        <form class="answer-form" id="answer-form"><label class="visually-hidden" for="answer-input">Your answer</label><input id="answer-input" type="number" inputmode="numeric" autocomplete="off" placeholder="Your answer" required><button class="primary-button" type="submit">Check <span aria-hidden="true">→</span></button></form>
+        <form class="answer-form" id="answer-form"><label class="visually-hidden" for="answer-input">Your answer</label><input id="answer-input" type="number" inputmode="decimal" step="any" autocomplete="off" placeholder="Your answer" required><button class="primary-button" type="submit">Check <span aria-hidden="true">→</span></button></form>
         <p class="answer-feedback" id="answer-feedback" aria-live="polite"></p>
       </div>
       <div class="game-over" id="game-over" hidden><div class="modal-emoji">🏆</div><h2>Nice playing!</h2><p>You scored <strong id="final-score">0</strong> points.</p><button class="primary-button" id="play-again" type="button">Play again <span aria-hidden="true">↻</span></button></div>
