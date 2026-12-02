@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Play quick, colorful math games. Practice arithmetic, multiplication and number puzzles with Wynders Math.">
+  <title>Wynders Math — Play your way to sharper math</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Wynders Math home">
+      <span class="brand-mark" aria-hidden="true"><span>W</span><i>+</i></span>
+      <span class="brand-name">wynders<span>math</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#games">Games</a>
+      <a class="nav-link" href="#how-to-play">How to play</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">
+      <span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Light mode</span>
+    </button>
+  </header>
+
+  <main id="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> YOUR NEW FAVORITE BRAIN BREAK</div>
+        <h1 id="hero-title">Math is better<br>when it's <span>play.</span></h1>
+        <p>Big brain energy, zero boring worksheets. Pick a game, beat your best, and have a little fun along the way.</p>
+        <a class="primary-button" href="#games">Find your game <span aria-hidden="true">↓</span></a>
+        <div class="hero-note"><span aria-hidden="true">✦</span> Free to play · No sign-up needed</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-glow"></div>
+        <div class="float-chip chip-x">×</div><div class="float-chip chip-plus">+</div><div class="float-chip chip-equals">=</div>
+        <div class="hero-card card-back"><span>9</span></div>
+        <div class="hero-card card-front"><span class="card-spark">✦</span><strong>2</strong><small>+ 7</small><span class="card-answer">9</span></div>
+        <div class="art-caption">A LITTLE PLAY.<br><b>A LOT OF POWER.</b></div>
+      </div>
+    </section>
+
+    <section class="games-section" id="games" aria-labelledby="games-title">
+      <div class="section-heading">
+        <div><div class="eyebrow section-eyebrow">THE PLAYGROUND</div><h2 id="games-title">Pick your next <span>challenge.</span></h2></div>
+        <div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="game-search" type="search" placeholder="Search games..." aria-label="Search games"><kbd>/</kbd></div>
+      </div>
+      <div class="filter-row" role="group" aria-label="Filter games by category">
+        <button class="filter-chip selected" data-filter="all" type="button">All games <span>04</span></button>
+        <button class="filter-chip" data-filter="quick" type="button">⚡ Quick play</button>
+        <button class="filter-chip" data-filter="puzzles" type="button">◈ Puzzles</button>
+        <button class="filter-chip" data-filter="practice" type="button">✳ Practice</button>
+      </div>
+      <div class="game-grid" id="game-grid" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state" hidden><span>◌</span><h3>No games found</h3><p>Try another search or category.</p></div>
+    </section>
+
+    <section class="how-section" id="how-to-play">
+      <div class="how-icon" aria-hidden="true">✦</div>
+      <div><div class="eyebrow section-eyebrow">EASY AS 1, 2, FUN</div><h2>Jump in. Play a round.<br><span>Get a little sharper.</span></h2></div>
+      <p>No accounts, downloads, or pressure. Just choose a game, solve the challenges, and see how high you can score. Ready when you are.</p>
+      <a href="#games" class="text-link">Let's play <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true"><span>W</span><i>+</i></span><span class="brand-name">wynders<span>math</span></span></a><p>Made for curious minds. © <span id="year"></span> Wynders Math</p><a href="#games">Back to games ↑</a></footer>
+
+  <dialog class="game-dialog" id="game-dialog" aria-labelledby="modal-title">
+    <div class="modal-top"><span class="modal-category" id="modal-category">QUICK PLAY</span><button class="close-button" id="close-game" type="button" aria-label="Close game">×</button></div>
+    <div class="game-screen" id="game-screen">
+      <div class="game-intro" id="game-intro"><div class="modal-emoji" id="modal-emoji">⚡</div><h2 id="modal-title">Quick Math</h2><p id="modal-description">Solve as many as you can before time runs out.</p><button class="primary-button start-button" id="start-game" type="button">Let's play <span aria-hidden="true">→</span></button></div>
+      <div class="game-play" id="game-play" hidden>
+        <div class="play-stats"><span>ROUND <b id="question-count">1</b></span><span>TIME <b id="timer">30</b></span><span>SCORE <b id="score">0</b></span></div>
+        <div class="question" id="question">8 + 4 = ?</div>
+        <form class="answer-form" id="answer-form"><label class="visually-hidden" for="answer-input">Your answer</label><input id="answer-input" type="number" inputmode="numeric" autocomplete="off" placeholder="Your answer" required><button class="primary-button" type="submit">Check <span aria-hidden="true">→</span></button></form>
+        <p class="answer-feedback" id="answer-feedback" aria-live="polite"></p>
+      </div>
+      <div class="game-over" id="game-over" hidden><div class="modal-emoji">🏆</div><h2>Nice playing!</h2><p>You scored <strong id="final-score">0</strong> points.</p><button class="primary-button" id="play-again" type="button">Play again <span aria-hidden="true">↻</span></button></div>
+    </div>
+  </dialog>
+</body>
+</html>
