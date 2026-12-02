@@ -1,109 +1,101 @@
-// Extra flashcard decks and difficulty support, loaded after app.js.
-const extraFlashcardGames = [
-  { id: 'negative-flashcards', title: 'Negative Number Flashcards', description: 'Practice adding and subtracting negatives.', category: 'practice', label: 'FLASHCARDS', emoji: '➖', art: 'art-blue', symbol: '−', type: 'flash-negative' },
-  { id: 'decimal-flashcards', title: 'Decimal Flashcards', description: 'Add and subtract decimal numbers.', category: 'practice', label: 'FLASHCARDS', emoji: '🔹', art: 'art-purple', symbol: '.', type: 'flash-decimal' },
-  { id: 'fraction-flashcards', title: 'Fraction Flashcards', description: 'Find equivalent fractions and answers.', category: 'practice', label: 'FLASHCARDS', emoji: '🍰', art: 'art-orange', symbol: '½', type: 'flash-fraction' },
-  { id: 'percentage-flashcards', title: 'Percentage Flashcards', description: 'Calculate useful percentages in a snap.', category: 'practice', label: 'FLASHCARDS', emoji: '💯', art: 'art-lime', symbol: '%', type: 'flash-percent' },
-  { id: 'algebra-flashcards', title: 'Algebra Flashcards', description: 'Solve one-step equations for x.', category: 'practice', label: 'FLASHCARDS', emoji: '🧮', art: 'art-blue', symbol: 'x', type: 'flash-algebra' }
-];
-games.push(...extraFlashcardGames);
-const mixedDeck = games.find(game => game.type === 'flash-mixed');
-if (mixedDeck) {
-  mixedDeck.title = 'Mixed Flashcards · 10 Cards';
-  mixedDeck.description = 'A 10-card review of every operation.';
-}
-const allGamesCount = document.querySelector('.filter-chip[data-filter="all"] span');
-if (allGamesCount) allGamesCount.textContent = String(games.length);
-renderGames();
+// Dr. Rock is a local flashcard tutor: it reads the active generated question
+// and provides an answer or a short deck-aware explanation without sending data anywhere.
+(() => {
+  const play = document.querySelector('#game-play');
+  if (!play) return;
 
-// Add an expert tier to the existing flashcard level selector.
-const difficultySelect = document.querySelector('#flashcard-difficulty');
-if (difficultySelect && !difficultySelect.querySelector('option[value="expert"]')) {
-  difficultySelect.insertAdjacentHTML('beforeend', '<option value="expert">Expert</option>');
-}
+  const panel = document.createElement('aside');
+  panel.id = 'dr-rock-panel';
+  panel.className = 'rock-panel dr-rock-panel';
+  panel.setAttribute('aria-label', 'Dr. Rock flashcard helper');
+  panel.hidden = true;
+  panel.innerHTML = `
+    <div class="rock-heading">
+      <span class="rock-avatar" aria-hidden="true">DR</span>
+      <div><strong>Dr. Rock</strong><small>Math flashcard tutor</small></div>
+    </div>
+    <p class="rock-copy">Need a nudge? Dr. Rock can reveal the answer or explain the idea.</p>
+    <div class="rock-actions">
+      <button type="button" class="rock-button" id="dr-rock-answer">Show answer</button>
+      <button type="button" class="rock-button rock-button-secondary" id="dr-rock-explain">Explain</button>
+    </div>
+    <p class="rock-response" id="dr-rock-response" aria-live="polite">Dr. Rock is ready.</p>`;
+  play.append(panel);
 
-const originalCreateQuestion = createQuestion;
-createQuestion = function createEnhancedQuestion() {
-  const type = activeGame?.type;
-  if (!type?.startsWith('flash-')) return originalCreateQuestion();
+  const answerButton = panel.querySelector('#dr-rock-answer');
+  const explainButton = panel.querySelector('#dr-rock-explain');
+  const response = panel.querySelector('#dr-rock-response');
 
-  const max = difficulty === 'easy' ? 10 : difficulty === 'medium' ? 20 : difficulty === 'hard' ? 50 : 100;
-  const int = (min = 1, high = max) => Math.floor(Math.random() * (high - min + 1)) + min;
-  let a = int(2), b = int(2), operation;
-
-  if (type === 'flash-negative') {
-    a = int(-max, max); b = int(-max, max);
-    operation = Math.random() < .5 ? '+' : '−';
-    currentAnswer = operation === '+' ? a + b : a - b;
-    return `${a} ${operation} (${b}) = ?`;
-  }
-  if (type === 'flash-decimal') {
-    const scale = difficulty === 'expert' ? 100 : 10;
-    a = int(1, max * scale) / scale; b = int(1, max * scale) / scale;
-    operation = Math.random() < .5 ? '+' : '−';
-    if (operation === '−' && b > a) [a, b] = [b, a];
-    currentAnswer = Math.round((operation === '+' ? a + b : a - b) * scale) / scale;
-    return `${a.toFixed(scale === 100 ? 2 : 1)} ${operation} ${b.toFixed(scale === 100 ? 2 : 1)} = ?`;
-  }
-  if (type === 'flash-fraction') {
-    const numerator = int(1, Math.min(9, Math.floor(max / 5)));
-    const denominator = numerator + int(1, 9);
-    const multiplier = int(2, difficulty === 'easy' ? 4 : difficulty === 'medium' ? 8 : 12);
-    currentAnswer = numerator * multiplier;
-    return `Complete: ${numerator}/${denominator} = ?/${denominator * multiplier}`;
-  }
-  if (type === 'flash-percent') {
-    const percent = [5, 10, 12, 15, 20, 25, 30, 40, 50, 75][int(0, 9)];
-    const base = int(2, difficulty === 'easy' ? 10 : difficulty === 'medium' ? 20 : difficulty === 'hard' ? 50 : 100) * 20;
-    currentAnswer = percent * base / 100;
-    return `${percent}% of ${base} = ?`;
-  }
-  if (type === 'flash-algebra') {
-    const multiplier = difficulty === 'easy' ? 1 : int(1, difficulty === 'medium' ? 3 : difficulty === 'hard' ? 6 : 10);
-    const x = int(-Math.floor(max / 2), Math.floor(max / 2));
-    const offset = int(-max, max);
-    const result = multiplier * x + offset;
-    currentAnswer = x;
-    return multiplier === 1 ? `x ${offset < 0 ? '−' : '+'} ${Math.abs(offset)} = ${result}. x = ?` : `${multiplier}x + (${offset}) = ${result}. x = ?`;
+  function isFlashcardGame() {
+    return typeof activeGame !== 'undefined' && activeGame?.type?.startsWith('flash-');
   }
 
-  if (type === 'flash-mixed') {
-    const operations = difficulty === 'easy' ? ['+', '−', '×', '÷'] : ['+', '−', '×', '÷', 'negative', 'decimal'];
-    operation = operations[int(0, operations.length - 1)];
-    if (operation === 'negative') {
-      a = int(-max, max); b = int(-max, max); currentAnswer = a + b;
-      return `${a} + (${b}) = ?`;
+  function showAnswer() {
+    if (!isFlashcardGame()) {
+      response.textContent = 'Open a flashcard deck to use Dr. Rock.';
+      return;
     }
-    if (operation === 'decimal') {
-      a = int(1, max * 10) / 10; b = int(1, max * 10) / 10;
-      currentAnswer = Math.round((a + b) * 10) / 10;
-      return `${a.toFixed(1)} + ${b.toFixed(1)} = ?`;
+    response.textContent = `Dr. Rock's answer: ${currentAnswer}`;
+  }
+
+  function explainAnswer() {
+    if (!isFlashcardGame()) {
+      response.textContent = 'Open a flashcard deck to use Dr. Rock.';
+      return;
     }
+
+    const type = activeGame.type;
+    const question = document.querySelector('#question').textContent;
+    const answer = currentAnswer;
+    let explanation;
+
+    if (type === 'flash-negative') {
+      explanation = `Use a number line. Move ${question.includes(' − ') ? 'left' : 'right'} by the second number. The answer is ${answer}.`;
+    } else if (type === 'flash-decimal') {
+      explanation = `Line up the decimal points, then ${question.includes(' − ') ? 'subtract' : 'add'} place by place. The answer is ${answer}.`;
+    } else if (type === 'flash-fraction') {
+      explanation = `Scale both parts of the fraction by the same factor. The missing numerator is ${answer}.`;
+    } else if (type === 'flash-percent') {
+      explanation = `Turn the percent into a fraction out of 100, multiply by the base, and simplify. The answer is ${answer}.`;
+    } else if (type === 'flash-algebra') {
+      explanation = `Undo each operation on x using inverse operations. Here, x = ${answer}.`;
+    } else if (type === 'flash-mixed') {
+      explanation = `Look at the operation shown and apply its rule carefully. The answer is ${answer}.`;
+    } else if (type === 'flash-add') {
+      explanation = `Combine both addends. Their sum is ${answer}.`;
+    } else if (type === 'flash-subtract') {
+      explanation = `Find the difference by subtracting the second number from the first. The answer is ${answer}.`;
+    } else if (type === 'flash-multiply') {
+      explanation = `Multiplication means repeated groups. The product is ${answer}.`;
+    } else if (type === 'flash-divide') {
+      explanation = `Division asks how many equal groups fit. Check it by multiplying the quotient by the divisor: ${answer}.`;
+    } else {
+      explanation = `Work through the operation, then check your result. The answer is ${answer}.`;
+    }
+
+    response.textContent = explanation;
   }
 
-  // Scale the original arithmetic decks for all four difficulty levels.
-  a = int(2); b = int(2);
-  if (type === 'flash-add') operation = '+';
-  else if (type === 'flash-subtract') operation = '−';
-  else if (type === 'flash-multiply' || type === 'multiply') operation = '×';
-  else if (type === 'flash-divide') operation = '÷';
-  else if (type === 'flash-mixed') operation = ['+', '−', '×', '÷'][int(0, 3)];
-  else return originalCreateQuestion();
+  answerButton.addEventListener('click', showAnswer);
+  explainButton.addEventListener('click', explainAnswer);
 
-  if (operation === '−' && b > a) [a, b] = [b, a];
-  if (operation === '÷') { a *= b; currentAnswer = a / b; }
-  else if (operation === '+') currentAnswer = a + b;
-  else if (operation === '−') currentAnswer = a - b;
-  else currentAnswer = a * b;
-  return `${a} ${operation} ${b} = ?`;
-};
+  const originalOpenGame = openGame;
+  openGame = function openGameWithDrRock(id) {
+    originalOpenGame(id);
+    const game = games.find(item => item.id === id);
+    const showDrRock = game?.type?.startsWith('flash-') ?? false;
+    panel.hidden = !showDrRock;
+    play.classList.toggle('has-rock', showDrRock);
+    response.textContent = 'Dr. Rock is ready.';
+  };
 
-// The mixed deck is exactly ten correct cards; other rounds remain time-based.
-const originalNextQuestion = nextQuestion;
-nextQuestion = function nextEnhancedQuestion() {
-  if (activeGame?.type === 'flash-mixed' && questionNumber > 10) {
-    endGame();
-    return;
-  }
-  originalNextQuestion();
-};
+  const originalStartGame = startGame;
+  startGame = function startGameWithDrRock() {
+    originalStartGame();
+    if (typeof activeGame !== 'undefined' && activeGame?.type?.startsWith('flash-')) {
+      panel.hidden = false;
+      play.classList.add('has-rock');
+      response.textContent = 'Dr. Rock is ready for this card.';
+    }
+  };
+})();
