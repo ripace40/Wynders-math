@@ -1,62 +1,78 @@
-// Rock is a local flashcard helper: it uses the active card's generated answer
-// and provides a short, deck-aware explanation without sending data anywhere.
+// Dr. Rock is a local flashcard tutor: it reads the active generated question
+// and provides an answer or a short deck-aware explanation without sending data anywhere.
 (() => {
   const play = document.querySelector('#game-play');
   if (!play) return;
 
   const panel = document.createElement('aside');
-  panel.id = 'rock-panel';
-  panel.className = 'rock-panel';
-  panel.setAttribute('aria-label', 'Rock flashcard helper');
+  panel.id = 'dr-rock-panel';
+  panel.className = 'rock-panel dr-rock-panel';
+  panel.setAttribute('aria-label', 'Dr. Rock flashcard helper');
   panel.hidden = true;
   panel.innerHTML = `
-    <div class="rock-heading"><span class="rock-avatar" aria-hidden="true">R</span><div><strong>Rock</strong><small>Flashcard helper</small></div></div>
-    <p class="rock-copy">Need a nudge? Rock can reveal the answer or walk through the idea.</p>
-    <div class="rock-actions"><button type="button" class="rock-button" id="rock-answer">Show answer</button><button type="button" class="rock-button rock-button-secondary" id="rock-explain">Explain</button></div>
-    <p class="rock-response" id="rock-response" aria-live="polite">Your answer and explanation will appear here.</p>`;
+    <div class="rock-heading">
+      <span class="rock-avatar" aria-hidden="true">DR</span>
+      <div><strong>Dr. Rock</strong><small>Math flashcard tutor</small></div>
+    </div>
+    <p class="rock-copy">Need a nudge? Dr. Rock can reveal the answer or explain the idea.</p>
+    <div class="rock-actions">
+      <button type="button" class="rock-button" id="dr-rock-answer">Show answer</button>
+      <button type="button" class="rock-button rock-button-secondary" id="dr-rock-explain">Explain</button>
+    </div>
+    <p class="rock-response" id="dr-rock-response" aria-live="polite">Dr. Rock is ready.</p>`;
   play.append(panel);
 
-  const answerButton = panel.querySelector('#rock-answer');
-  const explainButton = panel.querySelector('#rock-explain');
-  const response = panel.querySelector('#rock-response');
+  const answerButton = panel.querySelector('#dr-rock-answer');
+  const explainButton = panel.querySelector('#dr-rock-explain');
+  const response = panel.querySelector('#dr-rock-response');
 
   function isFlashcardGame() {
     return typeof activeGame !== 'undefined' && activeGame?.type?.startsWith('flash-');
   }
+
   function showAnswer() {
-    if (!isFlashcardGame()) return;
-    response.textContent = `The answer is ${currentAnswer}.`;
+    if (!isFlashcardGame()) {
+      response.textContent = 'Open a flashcard deck to use Dr. Rock.';
+      return;
+    }
+    response.textContent = `Dr. Rock's answer: ${currentAnswer}`;
   }
+
   function explainAnswer() {
-    if (!isFlashcardGame()) return;
+    if (!isFlashcardGame()) {
+      response.textContent = 'Open a flashcard deck to use Dr. Rock.';
+      return;
+    }
+
     const type = activeGame.type;
     const question = document.querySelector('#question').textContent;
     const answer = currentAnswer;
     let explanation;
 
     if (type === 'flash-negative') {
-      explanation = `Think of a number line: start at the first number, then move ${question.includes(' − ') ? 'left' : 'right'} by the second number. The result is ${answer}.`;
+      explanation = `Use a number line. Move ${question.includes(' − ') ? 'left' : 'right'} by the second number. The answer is ${answer}.`;
     } else if (type === 'flash-decimal') {
-      explanation = `Line up the decimal places, then ${question.includes(' − ') ? 'subtract' : 'add'} the tenths or hundredths. The result is ${answer}.`;
+      explanation = `Line up the decimal points, then ${question.includes(' − ') ? 'subtract' : 'add'} place by place. The answer is ${answer}.`;
     } else if (type === 'flash-fraction') {
-      explanation = 'Equivalent fractions scale the top and bottom by the same amount. Multiply the original numerator by the same factor used for the denominator; the missing numerator is ' + answer + '.';
+      explanation = `Scale both parts of the fraction by the same factor. The missing numerator is ${answer}.`;
     } else if (type === 'flash-percent') {
-      explanation = `Convert the percent to a fraction out of 100, then multiply by the base number. The result is ${answer}.`;
+      explanation = `Turn the percent into a fraction out of 100, multiply by the base, and simplify. The answer is ${answer}.`;
     } else if (type === 'flash-algebra') {
-      explanation = `Undo the operation(s) applied to x, using inverse operations, to isolate x. Here x = ${answer}.`;
+      explanation = `Undo each operation on x using inverse operations. Here, x = ${answer}.`;
     } else if (type === 'flash-mixed') {
-      explanation = 'Choose the operation shown, follow its arithmetic rule, and check the result. The answer is ' + answer + '.';
+      explanation = `Look at the operation shown and apply its rule carefully. The answer is ${answer}.`;
     } else if (type === 'flash-add') {
-      explanation = `Combine the two addends. Their sum is ${answer}.`;
+      explanation = `Combine both addends. Their sum is ${answer}.`;
     } else if (type === 'flash-subtract') {
-      explanation = `Find the difference by taking the second number away from the first. The result is ${answer}.`;
+      explanation = `Find the difference by subtracting the second number from the first. The answer is ${answer}.`;
     } else if (type === 'flash-multiply') {
-      explanation = `Multiplication is repeated addition: add the first factor that many times. The product is ${answer}.`;
+      explanation = `Multiplication means repeated groups. The product is ${answer}.`;
     } else if (type === 'flash-divide') {
-      explanation = `Division asks how many equal groups fit. Multiply your quotient by the divisor to check: the quotient is ${answer}.`;
+      explanation = `Division asks how many equal groups fit. Check it by multiplying the quotient by the divisor: ${answer}.`;
     } else {
-      explanation = `Work through the operation in the question and check your result. The answer is ${answer}.`;
+      explanation = `Work through the operation, then check your result. The answer is ${answer}.`;
     }
+
     response.textContent = explanation;
   }
 
@@ -64,12 +80,22 @@
   explainButton.addEventListener('click', explainAnswer);
 
   const originalOpenGame = openGame;
-  openGame = function openGameWithRock(id) {
+  openGame = function openGameWithDrRock(id) {
     originalOpenGame(id);
     const game = games.find(item => item.id === id);
-    const showRock = game?.type?.startsWith('flash-') ?? false;
-    panel.hidden = !showRock;
-    play.classList.toggle('has-rock', showRock);
-    response.textContent = 'Your answer and explanation will appear here.';
+    const showDrRock = game?.type?.startsWith('flash-') ?? false;
+    panel.hidden = !showDrRock;
+    play.classList.toggle('has-rock', showDrRock);
+    response.textContent = 'Dr. Rock is ready.';
+  };
+
+  const originalStartGame = startGame;
+  startGame = function startGameWithDrRock() {
+    originalStartGame();
+    if (typeof activeGame !== 'undefined' && activeGame?.type?.startsWith('flash-')) {
+      panel.hidden = false;
+      play.classList.add('has-rock');
+      response.textContent = 'Dr. Rock is ready for this card.';
+    }
   };
 })();
