@@ -1,87 +1,253 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101114">
-  <meta name="description" content="Play quick, colorful math games. Practice arithmetic, multiplication and number puzzles with Wynders Math.">
-  <title>Wynders Math — Play your way to sharper math</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="Wynders Math home">
-      <span class="brand-mark" aria-hidden="true"><span>W</span><i>+</i></span>
-      <span class="brand-name">wynders<span>math</span></span>
-    </a>
-    <nav class="main-nav" aria-label="Main navigation">
-      <a class="nav-link active" href="#games">Games</a>
-      <a class="nav-link" href="#how-to-play">How to play</a>
-    </nav>
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">
-      <span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Light mode</span>
-    </button>
-  </header>
+const games = [
+  { id: 'quick-math', title: 'Quick Math', description: 'Fast sums. Faster fingers.', category: 'quick', label: 'QUICK PLAY', emoji: '⚡', art: 'art-lime', symbol: '+', type: 'mixed' },
+  { id: 'number-rush', title: 'Number Rush', description: 'How many can you solve?', category: 'quick', label: '30 SECOND RUSH', emoji: '🚀', art: 'art-purple', symbol: '×', type: 'mixed' },
+  { id: 'make-ten', title: 'Make Ten', description: 'Find the number that completes ten.', category: 'quick', label: 'QUICK PLAY', emoji: '🔟', art: 'art-orange', symbol: '+', type: 'make-ten' },
+  { id: 'estimate-it', title: 'Estimate It', description: 'Quick estimates, no calculator.', category: 'quick', label: 'BRAIN SPRINT', emoji: '🎯', art: 'art-blue', symbol: '≈', type: 'estimate' },
+  { id: 'decimal-dash', title: 'Decimal Dash', description: 'Add and subtract decimals.', category: 'quick', label: 'QUICK PLAY', emoji: '💨', art: 'art-purple', symbol: '.', type: 'decimal' },
+  { id: 'percentage-pop', title: 'Percentage Pop', description: 'Find a percent of a number.', category: 'quick', label: 'QUICK PLAY', emoji: '💯', art: 'art-lime', symbol: '%', type: 'percent' },
+  { id: 'equation-solver', title: 'Equation Solver', description: 'Solve for the missing value.', category: 'quick', label: 'QUICK PLAY', emoji: '🧠', art: 'art-orange', symbol: 'x', type: 'equation' },
+  { id: 'missing-number', title: 'Missing Number', description: 'Spot the number that fits.', category: 'puzzles', label: 'BRAIN TEASER', emoji: '🧩', art: 'art-blue', symbol: '?', type: 'missing' },
+  { id: 'fraction-match', title: 'Fraction Match', description: 'Find an equivalent fraction.', category: 'puzzles', label: 'PUZZLE', emoji: '🍕', art: 'art-orange', symbol: '½', type: 'fraction' },
+  { id: 'number-sequence', title: 'Number Sequence', description: 'What number comes next?', category: 'puzzles', label: 'BRAIN TEASER', emoji: '🔢', art: 'art-purple', symbol: '…', type: 'sequence' },
+  { id: 'square-numbers', title: 'Square Numbers', description: 'Crack the perfect squares.', category: 'puzzles', label: 'PUZZLE', emoji: '◻️', art: 'art-lime', symbol: '²', type: 'square' },
+  { id: 'factor-finder', title: 'Factor Finder', description: 'Find the factors that multiply.', category: 'puzzles', label: 'PUZZLE', emoji: '🔎', art: 'art-blue', symbol: '×', type: 'factor' },
+  { id: 'prime-or-composite', title: 'Prime or Composite', description: 'How many factors does it have?', category: 'puzzles', label: 'BRAIN TEASER', emoji: '💎', art: 'art-purple', symbol: '÷', type: 'prime' },
+  { id: 'times-tables', title: 'Times Tables', description: 'Multiply your way up.', category: 'practice', label: 'PRACTICE', emoji: '✳', art: 'art-orange', symbol: '×', type: 'multiply' },
+  { id: 'addition-flashcards', title: 'Addition Flashcards', description: 'Flip through fast addition facts.', category: 'practice', label: 'FLASHCARDS', emoji: '🃏', art: 'art-lime', symbol: '+', type: 'flash-add' },
+  { id: 'subtraction-flashcards', title: 'Subtraction Flashcards', description: 'Sharpen your subtraction facts.', category: 'practice', label: 'FLASHCARDS', emoji: '🃏', art: 'art-purple', symbol: '−', type: 'flash-subtract' },
+  { id: 'multiplication-flashcards', title: 'Multiplication Flashcards', description: 'Practice your times tables.', category: 'practice', label: 'FLASHCARDS', emoji: '🃏', art: 'art-orange', symbol: '×', type: 'flash-multiply' },
+  { id: 'division-flashcards', title: 'Division Flashcards', description: 'Build confidence with division.', category: 'practice', label: 'FLASHCARDS', emoji: '🃏', art: 'art-blue', symbol: '÷', type: 'flash-divide' },
+  { id: 'mixed-flashcards', title: 'Mixed Flashcards', description: 'A little bit of every operation.', category: 'practice', label: 'FLASHCARDS', emoji: '🃏', art: 'art-lime', symbol: '±', type: 'flash-mixed' },
+  { id: 'even-or-odd', title: 'Even or Odd', description: 'Quickly sort the numbers.', category: 'practice', label: 'PRACTICE', emoji: '⚖️', art: 'art-purple', symbol: '∣', type: 'even-odd' }
+];
 
-  <main id="home">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span> YOUR NEW FAVORITE BRAIN BREAK</div>
-        <h1 id="hero-title">Math is better<br>when it's <span>play.</span></h1>
-        <p>Big brain energy, zero boring worksheets. Pick a game, beat your best, and have a little fun along the way.</p>
-        <a class="primary-button" href="#games">Find your game <span aria-hidden="true">↓</span></a>
-        <div class="hero-note"><span aria-hidden="true">✦</span> Free to play · No sign-up needed</div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-glow"></div>
-        <div class="float-chip chip-x">×</div><div class="float-chip chip-plus">+</div><div class="float-chip chip-equals">=</div>
-        <div class="hero-card card-back"><span>9</span></div>
-        <div class="hero-card card-front"><span class="card-spark">✦</span><strong>2</strong><small>+ 7</small><span class="card-answer">9</span></div>
-        <div class="art-caption">A LITTLE PLAY.<br><b>A LOT OF POWER.</b></div>
-      </div>
-    </section>
+const grid = document.querySelector('#game-grid');
+const searchInput = document.querySelector('#game-search');
+const emptyState = document.querySelector('#empty-state');
+const filterButtons = [...document.querySelectorAll('.filter-chip')];
+const root = document.documentElement;
+const themeToggle = document.querySelector('#theme-toggle');
+const dialog = document.querySelector('#game-dialog');
+let activeFilter = 'all';
+let activeGame;
+let score = 0;
+let questionNumber = 1;
+let secondsLeft = 30;
+let timerId;
+let currentAnswer = 0;
+let difficulty = 'medium';
+let questionLocked = false;
 
-    <section class="games-section" id="games" aria-labelledby="games-title">
-      <div class="section-heading">
-        <div><div class="eyebrow section-eyebrow">THE PLAYGROUND</div><h2 id="games-title">Pick your next <span>challenge.</span></h2></div>
-        <div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="game-search" type="search" placeholder="Search games..." aria-label="Search games"><kbd>/</kbd></div>
-      </div>
-      <div class="filter-row" role="group" aria-label="Filter games by category">
-        <button class="filter-chip selected" data-filter="all" type="button">All games <span>04</span></button>
-        <button class="filter-chip" data-filter="quick" type="button">⚡ Quick play</button>
-        <button class="filter-chip" data-filter="puzzles" type="button">◈ Puzzles</button>
-        <button class="filter-chip" data-filter="practice" type="button">✳ Practice</button>
-      </div>
-      <div class="game-grid" id="game-grid" aria-live="polite"></div>
-      <div class="empty-state" id="empty-state" hidden><span>◌</span><h3>No games found</h3><p>Try another search or category.</p></div>
-    </section>
+function renderGames() {
+  const query = searchInput.value.trim().toLowerCase();
+  const visible = games.filter(game => {
+    const matchesCategory = activeFilter === 'all' || game.category === activeFilter;
+    const matchesSearch = `${game.title} ${game.description} ${game.category} ${game.label}`.toLowerCase().includes(query);
+    return matchesCategory && matchesSearch;
+  });
 
-    <section class="how-section" id="how-to-play">
-      <div class="how-icon" aria-hidden="true">✦</div>
-      <div><div class="eyebrow section-eyebrow">EASY AS 1, 2, FUN</div><h2>Jump in. Play a round.<br><span>Get a little sharper.</span></h2></div>
-      <p>No accounts, downloads, or pressure. Just choose a game, solve the challenges, and see how high you can score. Ready when you are.</p>
-      <a href="#games" class="text-link">Let's play <span aria-hidden="true">↗</span></a>
-    </section>
-  </main>
-
-  <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true"><span>W</span><i>+</i></span><span class="brand-name">wynders<span>math</span></span></a><p>Made for curious minds. © <span id="year"></span> Wynders Math</p><a href="#games">Back to games ↑</a></footer>
-
-  <dialog class="game-dialog" id="game-dialog" aria-labelledby="modal-title">
-    <div class="modal-top"><span class="modal-category" id="modal-category">QUICK PLAY</span><button class="close-button" id="close-game" type="button" aria-label="Close game">×</button></div>
-    <div class="game-screen" id="game-screen">
-      <div class="game-intro" id="game-intro"><div class="modal-emoji" id="modal-emoji">⚡</div><h2 id="modal-title">Quick Math</h2><p id="modal-description">Solve as many as you can before time runs out.</p><button class="primary-button start-button" id="start-game" type="button">Let's play <span aria-hidden="true">→</span></button></div>
-      <div class="game-play" id="game-play" hidden>
-        <div class="play-stats"><span>ROUND <b id="question-count">1</b></span><span>TIME <b id="timer">30</b></span><span>SCORE <b id="score">0</b></span></div>
-        <div class="question" id="question">8 + 4 = ?</div>
-        <form class="answer-form" id="answer-form"><label class="visually-hidden" for="answer-input">Your answer</label><input id="answer-input" type="number" inputmode="numeric" autocomplete="off" placeholder="Your answer" required><button class="primary-button" type="submit">Check <span aria-hidden="true">→</span></button></form>
-        <p class="answer-feedback" id="answer-feedback" aria-live="polite"></p>
+  grid.innerHTML = visible.map(game => `
+    <article class="game-card" data-game="${game.id}" tabindex="0" role="button" aria-label="Play ${game.title}">
+      <div class="game-art ${game.art}">
+        <span class="game-badge">${game.label}</span>
+        <span class="game-icon-bubble bubble-one" aria-hidden="true">${game.emoji}</span>
+        <span class="game-visual">${game.type.startsWith('flash-') ? '2 + 7' : game.type === 'missing' ? '3 _ 9' : game.type === 'multiply' ? '6×7' : game.type === 'sequence' ? '2, 4, …' : game.type === 'fraction' ? '½ = ?' : game.symbol === '%' ? '25%' : game.type === 'equation' ? 'x + 3' : '8 + 4'}<span class="visual-symbol">${game.symbol}</span></span>
+        <span class="game-icon-bubble bubble-two" aria-hidden="true">✦</span>
       </div>
-      <div class="game-over" id="game-over" hidden><div class="modal-emoji">🏆</div><h2>Nice playing!</h2><p>You scored <strong id="final-score">0</strong> points.</p><button class="primary-button" id="play-again" type="button">Play again <span aria-hidden="true">↻</span></button></div>
-    </div>
-  </dialog>
-</body>
-</html>
+      <div class="game-info"><div><h3>${game.title}</h3><p>${game.description}</p></div><span class="game-arrow" aria-hidden="true">↗</span></div>
+    </article>`).join('');
+  emptyState.hidden = visible.length > 0;
+
+  grid.querySelectorAll('.game-card').forEach(card => {
+    card.addEventListener('click', () => openGame(card.dataset.game));
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openGame(card.dataset.game);
+      }
+    });
+  });
+}
+
+filterButtons.forEach(button => button.addEventListener('click', () => {
+  activeFilter = button.dataset.filter;
+  filterButtons.forEach(item => item.classList.toggle('selected', item === button));
+  renderGames();
+}));
+searchInput.addEventListener('input', renderGames);
+document.addEventListener('keydown', event => {
+  if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !dialog.open) {
+    event.preventDefault();
+    searchInput.focus();
+  }
+  if (event.key === 'Escape' && dialog.open) closeGame();
+});
+
+themeToggle.addEventListener('click', () => {
+  const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = nextTheme;
+  try { localStorage.setItem('wynders-theme', nextTheme); } catch {}
+  updateThemeButton();
+});
+function updateThemeButton() {
+  const isDark = root.dataset.theme === 'dark';
+  themeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+  themeToggle.querySelector('.theme-label').textContent = `${isDark ? 'Light' : 'Dark'} mode`;
+  themeToggle.querySelector('.theme-icon').textContent = isDark ? '☼' : '☾';
+}
+try {
+  const savedTheme = localStorage.getItem('wynders-theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
+} catch {}
+updateThemeButton();
+document.querySelector('#year').textContent = new Date().getFullYear();
+
+function isFlashcard(game = activeGame) { return game?.type.startsWith('flash-'); }
+function openGame(id) {
+  activeGame = games.find(game => game.id === id);
+  if (!activeGame) return;
+  document.querySelector('#modal-category').textContent = activeGame.label;
+  document.querySelector('#modal-title').textContent = activeGame.title;
+  document.querySelector('#modal-emoji').textContent = activeGame.emoji;
+  document.querySelector('#modal-description').textContent = isFlashcard()
+    ? 'Choose a level, then answer as many flashcards as you can in 30 seconds.'
+    : 'Solve as many challenges as you can before time runs out.';
+  let settings = document.querySelector('#flashcard-settings');
+  if (!settings) {
+    settings = document.createElement('label');
+    settings.id = 'flashcard-settings';
+    settings.className = 'flashcard-settings';
+    settings.innerHTML = 'Difficulty <select id="flashcard-difficulty" aria-label="Flashcard difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>';
+    document.querySelector('#modal-description').after(settings);
+    settings.querySelector('select').addEventListener('change', event => { difficulty = event.target.value; });
+  }
+  settings.hidden = !isFlashcard();
+  document.querySelector('#game-intro').hidden = false;
+  document.querySelector('#game-play').hidden = true;
+  document.querySelector('#game-over').hidden = true;
+  dialog.showModal();
+}
+function closeGame() {
+  clearInterval(timerId);
+  if (dialog.open) dialog.close();
+}
+document.querySelector('#close-game').addEventListener('click', closeGame);
+dialog.addEventListener('click', event => { if (event.target === dialog) closeGame(); });
+document.querySelector('#start-game').addEventListener('click', startGame);
+document.querySelector('#play-again').addEventListener('click', startGame);
+
+function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function createQuestion() {
+  const easy = difficulty === 'easy';
+  const hard = difficulty === 'hard';
+  const max = easy ? 10 : hard ? 30 : 20;
+  let a = randomInt(2, max);
+  let b = randomInt(2, max);
+  let operation;
+  switch (activeGame.type) {
+    case 'flash-add': operation = '+'; break;
+    case 'flash-subtract': operation = '−'; break;
+    case 'flash-multiply': case 'multiply': operation = '×'; break;
+    case 'flash-divide': operation = '÷'; break;
+    case 'flash-mixed': operation = ['+', '−', '×', '÷'][randomInt(0, 3)]; break;
+    case 'make-ten': currentAnswer = randomInt(1, 9); return `${10 - currentAnswer} + ? = 10`;
+    case 'estimate': a = randomInt(10, 90); b = randomInt(10, 90); operation = '+'; break;
+    case 'decimal': {
+      a = randomInt(10, 99) / 10; b = randomInt(10, 99) / 10;
+      operation = Math.random() > .5 ? '+' : '−';
+      if (operation === '−' && b > a) [a, b] = [b, a];
+      currentAnswer = Math.round((operation === '+' ? a + b : a - b) * 10) / 10;
+      return `${a.toFixed(1)} ${operation} ${b.toFixed(1)} = ?`;
+    }
+    case 'percent': {
+      const p = [10, 20, 25, 50, 75][randomInt(0, 4)];
+      const n = randomInt(1, 10) * 20;
+      currentAnswer = p * n / 100;
+      return `${p}% of ${n} = ?`;
+    }
+    case 'equation': currentAnswer = b; return `x + ${a} = ${a + b}. x = ?`;
+    case 'missing': currentAnswer = b; return `${a} + ? = ${a + b}`;
+    case 'fraction': {
+      const numerator = randomInt(1, 4); const denominator = numerator + randomInt(1, 5); const multiplier = randomInt(2, 5);
+      currentAnswer = numerator * multiplier;
+      return `${numerator}/${denominator} = ?/${denominator * multiplier}`;
+    }
+    case 'sequence': {
+      const step = randomInt(2, 9); const start = randomInt(1, 12);
+      currentAnswer = start + step * 4;
+      return `${start}, ${start + step}, ${start + step * 2}, ${start + step * 3}, ?`;
+    }
+    case 'square': { const n = randomInt(2, 15); currentAnswer = n * n; return `${n}² = ?`; }
+    case 'factor': { a = randomInt(2, 12); b = randomInt(2, 12); currentAnswer = a; return `? × ${b} = ${a * b}`; }
+    case 'prime': {
+      const n = [2, 3, 5, 7, 9, 11, 12, 13, 15, 17, 21, 23][randomInt(0, 11)];
+      currentAnswer = [2, 3, 5, 7, 11, 13, 17, 19, 23].includes(n) ? 1 : 0;
+      return `${n} is prime? (1 = yes, 0 = no)`;
+    }
+    case 'even-odd': { const n = randomInt(1, 100); currentAnswer = n % 2 === 0 ? 1 : 0; return `${n} is even? (1 = yes, 0 = no)`; }
+    default: operation = ['+', '−', '×'][randomInt(0, questionNumber > 5 ? 2 : 1)];
+  }
+  if ((operation === '−' || operation === '÷') && b > a) [a, b] = [b, a];
+  if (operation === '÷') { a = a * b; currentAnswer = a / b; }
+  else if (operation === '+') currentAnswer = a + b;
+  else if (operation === '−') currentAnswer = a - b;
+  else currentAnswer = a * b;
+  if (activeGame.type === 'estimate') currentAnswer = Math.round((a + b) / 10) * 10;
+  return activeGame.type === 'estimate' ? `Estimate ${a} + ${b} (nearest 10)` : `${a} ${operation} ${b} = ?`;
+}
+
+function startGame() {
+  clearInterval(timerId);
+  score = 0;
+  questionNumber = 1;
+  secondsLeft = 30;
+  questionLocked = false;
+  document.querySelector('#score').textContent = score;
+  document.querySelector('#timer').textContent = secondsLeft;
+  document.querySelector('#question-count').textContent = questionNumber;
+  document.querySelector('#game-intro').hidden = true;
+  document.querySelector('#game-over').hidden = true;
+  document.querySelector('#game-play').hidden = false;
+  document.querySelector('#answer-feedback').textContent = '';
+  nextQuestion();
+  document.querySelector('#answer-input').focus();
+  timerId = setInterval(() => {
+    secondsLeft -= 1;
+    document.querySelector('#timer').textContent = secondsLeft;
+    if (secondsLeft <= 0) endGame();
+  }, 1000);
+}
+function nextQuestion() {
+  questionLocked = false;
+  document.querySelector('#question').textContent = createQuestion();
+  document.querySelector('#question-count').textContent = questionNumber;
+  document.querySelector('#answer-input').value = '';
+  document.querySelector('#answer-feedback').textContent = '';
+  document.querySelector('#answer-input').focus();
+}
+document.querySelector('#answer-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = document.querySelector('#answer-input');
+  if (input.value.trim() === '' || questionLocked) return;
+  const feedback = document.querySelector('#answer-feedback');
+  if (Number(input.value) === currentAnswer) {
+    questionLocked = true;
+    score += 10;
+    questionNumber += 1;
+    document.querySelector('#score').textContent = score;
+    feedback.textContent = 'Correct! Keep it up ✦';
+    feedback.classList.remove('wrong');
+    window.setTimeout(() => { if (dialog.open && !document.querySelector('#game-play').hidden) nextQuestion(); }, 350);
+  } else {
+    feedback.textContent = 'Not quite — give it another go!';
+    feedback.classList.add('wrong');
+    input.select();
+  }
+});
+function endGame() {
+  clearInterval(timerId);
+  document.querySelector('#final-score').textContent = score;
+  document.querySelector('#game-play').hidden = true;
+  document.querySelector('#game-over').hidden = false;
+}
+renderGames();
