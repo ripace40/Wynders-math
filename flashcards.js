@@ -107,3 +107,23 @@ nextQuestion = function nextEnhancedQuestion() {
   }
   originalNextQuestion();
 };
+
+// Flashcard rounds run for 1 minute 15 seconds (75 seconds). Other games keep
+// the existing 30-second timer. The base startGame timer reads secondsLeft, so
+// resetting it immediately after startup updates the running flashcard clock.
+const originalStartGameWithFlashcardTimer = startGame;
+startGame = function startFlashcardWithExtendedTimer() {
+  originalStartGameWithFlashcardTimer();
+  if (activeGame?.type?.startsWith('flash-')) {
+    secondsLeft = 75;
+    document.querySelector('#timer').textContent = secondsLeft;
+  }
+};
+
+const originalOpenGameWithFlashcardTimer = openGame;
+openGame = function openFlashcardWithTimerDescription(id) {
+  originalOpenGameWithFlashcardTimer(id);
+  if (activeGame?.type?.startsWith('flash-')) {
+    document.querySelector('#modal-description').textContent = 'Choose a level, then answer as many flashcards as you can in 1 minute 15 seconds.';
+  }
+};
